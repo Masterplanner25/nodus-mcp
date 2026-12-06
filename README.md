@@ -3,7 +3,7 @@
 Model Context Protocol (MCP) library for [Nodus](https://github.com/Masterplanner25/Nodus)
 — bidirectional client and server, implementing the 2026-07-28 RC specification.
 
-**Status: v0.1.0 — published on [PyPI](https://pypi.org/project/nodus-mcp/).**
+**Status: v0.1.6 — published on [PyPI](https://pypi.org/project/nodus-mcp/).**
 
 ---
 
@@ -49,18 +49,29 @@ nodus-mcp serve --stdio
 nodus-mcp serve --http --port 8080 --bearer-token my-api-key
 ```
 
-To expose tools, use the Python API before serving:
+To expose tools, use the Python API before serving. `McpServer(runtime=...)`
+serves the tools in that runtime's `tool_registry` (names must be dotted, e.g.
+`demo.double`); resources and prompts come from handlers you set:
 
 ```python
+from nodus.runtime.embedding import NodusRuntime
 from nodus_mcp import McpServer, HttpServerTransport
 
-server = McpServer()
+rt = NodusRuntime()
+rt.tool_registry.register({
+    "name": "demo.double",
+    "handler": lambda args: {"doubled": args["x"] * 2},
+    "description": "Doubles x",
+    "schema": {"type": "object", "properties": {"x": {"type": "number"}}, "required": ["x"]},
+})
+
+server = McpServer(runtime=rt)
 server.set_resource_list_handler(lambda: [
     {"uri": "file:///data", "name": "Data Directory"}
 ])
 
-transport = HttpServerTransport("localhost", 8080)
-transport.serve(server.dispatch)
+transport = HttpServerTransport("localhost", 8080, bearer_token="my-api-key")
+transport.serve(server.dispatch)   # blocks until transport.close() is called from another thread
 ```
 
 ### Connect to a server
@@ -81,12 +92,40 @@ mcp> quit
 
 ### Use from a Nodus script
 
-```nodus
-import "nodus-mcp"
+The host connects and passes its runtime; each server tool is then registered
+in that runtime's tool registry as `mcp.<alias>.<tool name>`, and `.nd` code
+calls it through `std:tool`:
 
-// Discover and call tools (requires McpClient.connect() in host Python code)
-let result = tool.invoke("mcp.srv.my_tool", {x: 42})
+```python
+from nodus.runtime.embedding import NodusRuntime
+from nodus_mcp import HttpTransport, McpClient
+
+rt = NodusRuntime()
+client = McpClient()
+conn = client.connect(
+    HttpTransport("http://localhost:8080/mcp", bearer_token="my-api-key"),
+    alias="srv",
+    runtime=rt,
+)
+print(conn.registered_tools)   # ['mcp.srv.demo.double'] against the server above
+
+result = rt.run_source("""
+import "std:tool" as tool
+print(tool.invoke("mcp.srv.demo.double", {x: 21}))
+""")
+print(result["stdout"], end="")
 ```
+
+Output, against the server in the previous example:
+
+```
+['mcp.srv.demo.double']
+record {"content": [record {"type": "text", "text": "{\"doubled\": 42}"}]}
+```
+
+`import "nodus-mcp"` resolves (see the entry-point contract below), but in
+0.1.6 the `.nd` module it loads defines nothing besides `_version`; the
+client and server are Python APIs.
 
 ### Serve a `ToolRegistry` over the official SDK (`nodus_mcp_aindy`)
 
@@ -123,7 +162,8 @@ bind, that turns the checking on for loopback names by default.
 #
 # After pip install nodus-mcp, any Nodus script can:
 #   import "nodus-mcp"
-# and get the adapter module without additional configuration.
+# without additional configuration. (In 0.1.6 that module defines only
+# _version; MCP tools reach .nd code through std:tool, as above.)
 # See docs/guide/library-entry-points.md in nodus-lang for the contract.
 ```
 

@@ -8,10 +8,12 @@ cd nodus-mcp
 pip install -e ".[dev]"
 ```
 
-Tests require `nodus-lang` source:
+Tests require `nodus-lang` source on `PYTHONPATH` (`nodus_mcp` itself comes from
+the editable install). On Linux/macOS, separate several entries with `:`, on
+Windows with `;`:
 
 ```bash
-PYTHONPATH="src:C:/dev/Coding Language/src" pytest tests/ -q
+PYTHONPATH="C:/dev/Coding Language/src" pytest tests/ -q
 ```
 
 ## Running tests
@@ -19,10 +21,10 @@ PYTHONPATH="src:C:/dev/Coding Language/src" pytest tests/ -q
 ```bash
 # Full suite (note: 2 HTTP transport tests may fail due to port conflicts
 # when run together — they pass individually)
-PYTHONPATH="src:C:/dev/Coding Language/src" pytest tests/ -q
+PYTHONPATH="C:/dev/Coding Language/src" pytest tests/ -q
 
 # Stable subset (excludes known-flaky transport tests)
-PYTHONPATH="src:C:/dev/Coding Language/src" pytest tests/ -q \
+PYTHONPATH="C:/dev/Coding Language/src" pytest tests/ -q \
   --ignore=tests/test_phase_m.py
 ```
 
@@ -50,7 +52,8 @@ self-contained:
 
 - Python 3.10+ (not 3.11+)
 - MCP spec version: 2026-07-28 RC
-- `BYTECODE_VERSION` stays at 4 — no new nodus-lang opcodes
+- No new nodus-lang opcodes: this is a library, and nothing here depends on
+  nodus-lang's `BYTECODE_VERSION` (5 since nodus-lang 5.17.0)
 - Bearer token auth only in v0.1 — OAuth 2.0 is v0.2
 
 ## Submitting changes

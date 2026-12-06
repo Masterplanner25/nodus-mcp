@@ -12,8 +12,8 @@ and of exposing Nodus tool registries to MCP clients.
 
 ## Status
 
-v0.1.0 — prepared, not yet published. 361 tests passing.
-OAuth 2.0 + PKCE support planned for v1.0 (see `/nodus-mcp-oauth` skill).
+v0.1.6 — published on PyPI (https://pypi.org/project/nodus-mcp/).
+OAuth 2.0 is not supported (bearer token only); README and `docs/governance/TECH_DEBT.md` target v0.2 (design notes: `/nodus-mcp-oauth` skill).
 
 ## Key Documents
 
@@ -25,25 +25,39 @@ OAuth 2.0 + PKCE support planned for v1.0 (see `/nodus-mcp-oauth` skill).
 ## Install
 
 ```
-pip install nodus-mcp  # once published
+pip install nodus-mcp
 pip install -e . --no-deps  # dev install
 ```
 
 ## Usage in Nodus
 
-```nodus
-import "nodus-mcp" as mcp
+Connections are made from Python; each server tool is registered in the
+runtime's tool registry as `mcp.<alias>.<tool>` and called from `.nd` through
+`std:tool`. (`import "nodus-mcp"` resolves, but its `.nd` module defines only
+`_version` in 0.1.6.)
 
-let client = mcp.client()
-let conn = client.connect("https://mcp.example.com", bearer_token="sk-...")
-let tools = conn.tools()
+```python
+from nodus.runtime.embedding import NodusRuntime
+from nodus_mcp import HttpTransport, McpClient
+
+rt = NodusRuntime()
+conn = McpClient().connect(
+    HttpTransport("https://mcp.example.com/mcp", bearer_token="sk-..."),
+    alias="srv",
+    runtime=rt,
+)
+rt.run_source('import "std:tool" as tool\nprint(tool.invoke("mcp.srv.some.tool", {x: 1}))')
 ```
+
+`nodus_mcp_aindy.NodusServer` (same distribution) serves a `ToolRegistry`
+through the official `mcp` SDK (1.x or 2.x, installed separately) over stdio,
+SSE or streamable HTTP.
 
 ## Core Constraints
 
 - Target spec: MCP 2026-07-28 RC (stateless; no session init handshake)
 - Transports: stdio (full) + HTTP (stateless)
-- Auth: bearer token only in v0.1; OAuth + PKCE in v1.0
+- Auth: bearer token only; OAuth planned for v0.2
 - Tool namespace: `mcp.<alias>.<tool_name>`
 - Server-initiated capabilities (roots, sampling) suppressed over HTTP (TD-007)
 
