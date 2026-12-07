@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import subprocess
 import threading
+from typing import IO
 from dataclasses import dataclass, field
 
 from .codec import McpCodec
@@ -79,6 +80,11 @@ class StdioTransport(McpTransport):
             )
         except (OSError, FileNotFoundError) as exc:
             raise TransportError(f"Failed to spawn stdio server: {exc}")
+        # stdin and stdout were requested as PIPE, so Popen set both; narrowed
+        # once here for the type checker.
+        assert self._proc.stdin is not None and self._proc.stdout is not None
+        self._stdin: IO[bytes] = self._proc.stdin
+        self._stdout: IO[bytes] = self._proc.stdout
 
         self._reader_thread = threading.Thread(
             target=self._read_loop,
@@ -110,10 +116,10 @@ class StdioTransport(McpTransport):
         try:
             raw = self._codec.encode_request(method, params, id=req_id)
             with self._write_lock:
-                if self._proc.stdin is None or self._proc.stdin.closed:
+                if self._stdin.closed:
                     raise TransportError("Stdin pipe is closed")
-                self._proc.stdin.write(raw)
-                self._proc.stdin.flush()
+                self._stdin.write(raw)
+                self._stdin.flush()
         except TransportError:
             with self._pending_lock:
                 self._pending.pop(req_id, None)
@@ -144,8 +150,8 @@ class StdioTransport(McpTransport):
         raw = self._codec.encode_notification(method, params)
         try:
             with self._write_lock:
-                self._proc.stdin.write(raw)
-                self._proc.stdin.flush()
+                self._stdin.write(raw)
+                self._stdin.flush()
         except OSError as exc:
             raise TransportError(f"Write failed: {exc}")
 
@@ -184,7 +190,7 @@ class StdioTransport(McpTransport):
         except OSError:
             pass
         try:
-            self._proc.stdin.close()
+            self._stdin.close()
         except OSError:
             pass
 
@@ -219,7 +225,7 @@ class StdioTransport(McpTransport):
         """
         try:
             while True:
-                line = self._proc.stdout.readline()
+                line = self._stdout.readline()
                 if not line:
                     break           # EOF: process closed stdout
                 line = line.strip()
@@ -282,7 +288,7 @@ class StdioTransport(McpTransport):
             # Inbound server-initiated request (method + id both present)
             self._handle_inbound_request(msg_id, msg["method"], msg.get("params") or {})
 
-    def _handle_inbound_request(self, req_id: object, method: str, params: dict) -> None:
+    def _handle_inbound_request(self, req_id: int | str | None, method: str, params: dict) -> None:
         """Dispatch an inbound server-initiated request.
 
         Spawns a daemon thread so the reader loop is not blocked while the
@@ -302,7 +308,7 @@ class StdioTransport(McpTransport):
             daemon=True,
         ).start()
 
-    def _execute_inbound(self, req_id: object, method: str, params: dict, handler) -> None:
+    def _execute_inbound(self, req_id: int | str | None, method: str, params: dict, handler) -> None:
         """Run handler synchronously in a daemon thread, then write the response."""
         try:
             result = handler(method, params)
@@ -323,8 +329,8 @@ class StdioTransport(McpTransport):
         raw = self._codec.encode_response(response)
         try:
             with self._write_lock:
-                self._proc.stdin.write(raw)
-                self._proc.stdin.flush()
+                self._stdin.write(raw)
+                self._stdin.flush()
         except OSError:
             pass
 

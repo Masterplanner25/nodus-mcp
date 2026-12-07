@@ -55,9 +55,16 @@ they do not drift.
   (`tests/test_server.py` is async), and `mcp` with uvicorn. It did not exist until
   2026-12-06, although CONTRIBUTING told contributors to install it; the suite passed
   locally only because the language `.venv` happens to have all four.
-- **No `py.typed` yet**: mypy reports 27 errors (2026-12-06), some from the two SDK
-  branches and the optional imports, a real batch in `stdio.py`. Ship it once mypy is
-  clean and runs in CI.
+- **Both packages ship `py.typed`, and mypy is clean against mcp 1.x, mcp 2.x and no
+  mcp.** CI checks the first two. Keep it that way, and check a change under both
+  majors: an API one major lacks is invisible when type-checking against the other.
+  The patterns that keep both clean:
+  - an optional import's `None` fallback carries `# type: ignore[assignment,misc]`;
+  - `_setup_handlers` types `server` as `Any`, because each `_SDK_V2` branch calls only
+    its own major's registration API;
+  - SDK models are built with `Model.model_validate({...})` and the wire (camelCase)
+    keys: 1.x names the field `inputSchema`, 2.x names it `input_schema` with the
+    camelCase as an alias, and both validate the dict.
 - No module under `src/` imports `nodus` directly. The coupling to nodus-lang is the
   `nodus.nd` entry point, and `tests/test_install_roundtrip.py` checks it resolves through
   `ModuleLoader`.
@@ -162,8 +169,8 @@ ruff 0.17.6 (rule set stated in `pyproject.toml`); the suite under **mcp 1.x** o
 `_SDK_V2` branch it is on; a build plus `twine check`; and the installed wheel with no
 mcp (both versions agree, `nodus-mcp version` prints the metadata's, the `nodus.nd` entry
 point resolves to a shipped `index.nd`). `test` is the required status check; rename the
-job and the protection rule must change with it. **mypy does not run yet**: 27 errors on
-2026-12-06, some from the two SDK majors' branches.
+job and the protection rule must change with it. mypy runs in both the mcp 1.x and the
+mcp 2.x environment; the wheel must carry both packages' `py.typed`.
 
 ## Gotchas (each cost time at least once)
 
