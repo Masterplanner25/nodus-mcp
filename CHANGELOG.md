@@ -1,5 +1,22 @@
 # nodus-mcp Changelog
 
+## [Unreleased]
+
+### Added
+
+- **A `dev` extra:** pytest, pytest-asyncio, mcp and uvicorn, what the test suite
+  needs. `CONTRIBUTING.md` already told contributors to `pip install -e ".[dev]"`,
+  but no such extra existed, so that command installed the package alone: the async
+  tests in `tests/test_server.py` then failed and the `nodus_mcp_aindy` tests skipped.
+
+### Changed
+
+- **Packaging metadata.** The license is an SPDX expression (`MIT`) with the license
+  file listed, replacing the `License ::` classifier; keywords and an Issues link are
+  added.
+
+---
+
 ## [0.1.6] — 2026-11-09
 
 ### Added

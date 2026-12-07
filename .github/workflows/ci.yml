@@ -28,12 +28,12 @@ jobs:
             3.11
             3.10
 
-      # mcp, starlette and uvicorn are not declared (consumers install them);
-      # nodus_mcp_aindy needs them, and without them its tests skip silently.
-      # nodus-lang comes from PyPI through the declared dependency. tests/
-      # test_server.py is async and needs pytest-asyncio.
+      # dev carries what the tests need: mcp and uvicorn (not runtime
+      # dependencies; without them nodus_mcp_aindy's tests skip silently) and
+      # pytest-asyncio. Each step pins an mcp major on top. nodus-lang comes
+      # from PyPI through the declared dependency.
       - name: Install (mcp 1.x)
-        run: python -m pip install -e . pytest pytest-asyncio "mcp>=1,<2" uvicorn ruff==0.17.6
+        run: python -m pip install -e ".[dev]" "mcp>=1,<2" ruff==0.17.6
 
       - name: Ruff
         run: python -m ruff check .
@@ -49,7 +49,7 @@ jobs:
       - name: Pytest, mcp 1.x (3.11, 3.12, 3.13)
         run: |
           for v in 3.11 3.12 3.13; do
-            python$v -m pip install --quiet -e . pytest pytest-asyncio "mcp>=1,<2" uvicorn
+            python$v -m pip install --quiet -e ".[dev]" "mcp>=1,<2"
             python$v -c "import nodus_mcp_aindy.server as s; assert not s._SDK_V2, 'expected the 1.x branch'"
             python$v -m pytest tests -q -rs
           done
@@ -57,7 +57,7 @@ jobs:
       - name: Pytest, mcp 2.x (3.13)
         run: |
           python3.13 -m venv /tmp/mcp2
-          /tmp/mcp2/bin/python -m pip install --quiet -e . pytest pytest-asyncio "mcp>=2,<3" uvicorn
+          /tmp/mcp2/bin/python -m pip install --quiet -e ".[dev]" "mcp>=2,<3"
           /tmp/mcp2/bin/python -c "import nodus_mcp_aindy.server as s; assert s._SDK_V2, 'expected the 2.x branch'"
           /tmp/mcp2/bin/python -m pytest tests -q -rs
 
@@ -68,6 +68,7 @@ jobs:
           python -m pip install --quiet build twine
           python -m build
           python -m twine check dist/*
+          unzip -p dist/*.whl '*.dist-info/METADATA' | grep -qx 'License-Expression: MIT' || { echo 'License-Expression missing'; exit 1; }
 
       # Installed with its declared dependencies only (no mcp), from /tmp so
       # the checkout cannot shadow it. The version is written in two places and

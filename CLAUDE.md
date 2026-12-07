@@ -51,6 +51,13 @@ they do not drift.
   in its own extra for exactly this reason. Tests that need them `importorskip` or
   `skipif(not _MCP_AVAILABLE)`. **A run without the SDK skips them silently**, so read
   the `skipped` count.
+- **The `dev` extra carries what the tests need**: pytest, pytest-asyncio
+  (`tests/test_server.py` is async), and `mcp` with uvicorn. It did not exist until
+  2026-12-06, although CONTRIBUTING told contributors to install it; the suite passed
+  locally only because the language `.venv` happens to have all four.
+- **No `py.typed` yet**: mypy reports 27 errors (2026-12-06), some from the two SDK
+  branches and the optional imports, a real batch in `stdio.py`. Ship it once mypy is
+  clean and runs in CI.
 - No module under `src/` imports `nodus` directly. The coupling to nodus-lang is the
   `nodus.nd` entry point, and `tests/test_install_roundtrip.py` checks it resolves through
   `ModuleLoader`.
