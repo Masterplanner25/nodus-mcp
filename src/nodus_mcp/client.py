@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import threading
+import functools
 from typing import Callable
 
 from .connection import ActiveElicitationRegistry, McpConnection, TEARDOWN_SENTINEL
@@ -498,7 +499,7 @@ class McpClient:
                 elicitation_registry=self._registry,
                 elicitation_timeout_s=self._elicitation_timeout_s,
                 max_elicitation_rounds=self._max_elicitation_rounds,
-                get_meta=lambda _s=_suppress: self._build_meta(_s),
+                get_meta=functools.partial(self._build_meta, _suppress),
             )
 
             namespaced_name = f"mcp.{alias}.{raw_name}"

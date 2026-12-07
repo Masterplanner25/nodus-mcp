@@ -32,8 +32,8 @@ try:
     _MCP_AVAILABLE = True
 except ImportError:
     _MCP_AVAILABLE = False
-    ClientSession = None
-    sse_client = None
+    ClientSession = None  # type: ignore[assignment,misc]
+    sse_client = None  # type: ignore[assignment]
 
 
 def _mcp_tool_to_definition(
@@ -105,6 +105,8 @@ class MCPClientAdapter:
         self._timeout = timeout
         self._session: Optional["ClientSession"] = None
         self._context_stack: Any = None
+        # The sse_client context manager, open between connect() and close().
+        self._ctx: Any = None
 
     async def connect(self) -> None:
         """Open the SSE connection and initialise the MCP session."""

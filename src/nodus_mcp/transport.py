@@ -10,7 +10,7 @@ Everything below (byte sources) is transport-specific.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Callable
+from typing import Any, Callable
 
 
 class McpTransport(ABC):
@@ -48,7 +48,7 @@ class McpServerTransport(ABC):
     """
 
     @abstractmethod
-    def serve(self, handler: Callable[[str, dict, object], dict | None]) -> None:
+    def serve(self, handler: Callable[[str, dict, Any], dict]) -> None:
         """Accept and dispatch requests until close() is called.
 
         handler(method: str, params: dict, request_id: object) -> dict

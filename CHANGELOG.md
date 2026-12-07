@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`py.typed` for `nodus_mcp` and `nodus_mcp_aindy`.** Their annotations now reach the
+  type checkers of projects that use them. mypy is clean against mcp 1.x, mcp 2.x and
+  no mcp, and CI runs it under both majors.
+
+### Fixed
+
+- **27 type errors, found when mypy was first run.** None changed runtime behaviour;
+  the full suite passes unchanged under both mcp majors. Two are visible to typed
+  callers: `McpServerTransport.serve`'s handler is typed `Callable[[str, dict, Any],
+  dict]`, as `McpServer.dispatch` ("always returns a dict") and both transports
+  already required; it said `dict | None`. And `ToolRegistry.names()` is annotated
+  with the builtin `list`, which the class's own `list` method had shadowed.
+
 ---
 
 ## [0.1.7] — 2026-12-06

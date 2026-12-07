@@ -75,7 +75,7 @@ def agent_tool_to_definition(
         (those live in the syscall layer).  Enrich with a custom
         ``input_schema`` after calling this function if needed.
     """
-    fn = handler or entry.get("fn") or (lambda _: {})
+    fn: Callable[[dict[str, Any]], Any] = handler or entry.get("fn") or (lambda _: {})
     return ToolDefinition(
         name=name,
         description=str(entry.get("description") or ""),

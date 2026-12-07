@@ -51,8 +51,8 @@ try:
     _MCP_AVAILABLE = True
 except ImportError:
     _MCP_AVAILABLE = False
-    _Server = None
-    _types = None
+    _Server = None  # type: ignore[assignment,misc]
+    _types = None  # type: ignore[assignment]
 
 #: Which SDK generation is installed (#11). mcp 2.0 removed the decorator
 #: registration (`@server.list_tools()` / `@server.call_tool()`) and the
@@ -182,11 +182,13 @@ class NodusServer:
 
     def _tools(self) -> list:
         return [
-            _types.Tool(
-                name=t.name,
-                description=t.description,
-                inputSchema=t.input_schema,
-            )
+            # The wire (camelCase) keys: 1.x names the field inputSchema, 2.x
+            # names it input_schema with inputSchema as its alias; both validate.
+            _types.Tool.model_validate({
+                "name": t.name,
+                "description": t.description,
+                "inputSchema": t.input_schema,
+            })
             for t in self._registry.list()
         ]
 
@@ -220,7 +222,10 @@ class NodusServer:
         return [_types.TextContent(type="text", text=text)]
 
     def _setup_handlers(self) -> None:
-        server = self._server
+        # The registration API differs per SDK major (_SDK_V2): 2.x has
+        # add_request_handler, 1.x the list_tools/call_tool decorators. Each
+        # branch below calls only its own major's API, so this is Any.
+        server: Any = self._server
 
         if _SDK_V2:
             # mcp >= 2: (ctx, params) -> result model. A raise inside a
@@ -235,10 +240,10 @@ class NodusServer:
                 try:
                     content = self._invoke(params.name, params.arguments, _request_meta(server, ctx))
                 except Exception as exc:
-                    return _types.CallToolResult(
-                        content=[_types.TextContent(type="text", text=str(exc))],
-                        isError=True,
-                    )
+                    return _types.CallToolResult.model_validate({
+                        "content": [_types.TextContent(type="text", text=str(exc))],
+                        "isError": True,
+                    })
                 return _types.CallToolResult(content=content)
 
             server.add_request_handler("tools/list", _types.PaginatedRequestParams, _list_tools_v2)
