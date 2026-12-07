@@ -172,6 +172,9 @@ point resolves to a shipped `index.nd`). `test` is the required status check; re
 job and the protection rule must change with it. mypy runs in both the mcp 1.x and the
 mcp 2.x environment; the wheel must carry both packages' `py.typed`.
 
+`Session Handoff Summary.md` at the root is gitignored: local notes on where work stopped,
+never committed. History is in git and `CHANGELOG.md`; durable rules go here.
+
 ## Gotchas (each cost time at least once)
 
 - **Don't `Mount` an app whose session manager lives in its lifespan.** Starlette never runs
