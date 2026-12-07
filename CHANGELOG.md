@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+---
+
+## [0.1.8] — 2026-12-06
+
+A patch: both packages ship `py.typed`, so their annotations reach users' type
+checkers, and mypy is clean against mcp 1.x and 2.x. No runtime change.
+
 ### Added
 
 - **`py.typed` for `nodus_mcp` and `nodus_mcp_aindy`.** Their annotations now reach the
