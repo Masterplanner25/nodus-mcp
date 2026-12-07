@@ -12,7 +12,7 @@ and of exposing Nodus tool registries to MCP clients.
 
 ## Status
 
-v0.1.6 — published on PyPI (https://pypi.org/project/nodus-mcp/).
+v0.1.7 — published on PyPI (https://pypi.org/project/nodus-mcp/).
 OAuth 2.0 is not supported (bearer token only); README and `docs/governance/TECH_DEBT.md` target v0.2 (design notes: `/nodus-mcp-oauth` skill).
 
 ## Key Documents
@@ -34,7 +34,7 @@ pip install -e . --no-deps  # dev install
 Connections are made from Python; each server tool is registered in the
 runtime's tool registry as `mcp.<alias>.<tool>` and called from `.nd` through
 `std:tool`. (`import "nodus-mcp"` resolves, but its `.nd` module defines only
-`_version` in 0.1.6.)
+`_version`, the package version.)
 
 ```python
 from nodus.runtime.embedding import NodusRuntime
