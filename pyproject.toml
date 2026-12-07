@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=80", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,13 +7,14 @@ name = "nodus-mcp"
 version = "0.1.6"
 description = "MCP (Model Context Protocol) library for Nodus — bidirectional client + server"
 authors = [{ name = "Shawn Knight" }]
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.10"
+keywords = ["mcp", "model-context-protocol", "json-rpc", "agents", "tools", "nodus"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -27,6 +28,13 @@ dependencies = [
     "httpx>=0.24.0",
 ]
 
+[project.optional-dependencies]
+# What the test suite needs. mcp and uvicorn are not runtime dependencies
+# (nodus_mcp_aindy imports them lazily and consumers install them), but
+# without them the nodus_mcp_aindy tests skip silently. tests/test_server.py
+# is async: pytest-asyncio. CI pins each mcp major on top of this.
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "mcp>=1", "uvicorn"]
+
 [project.scripts]
 nodus-mcp = "nodus_mcp.cli:main"
 
@@ -37,6 +45,7 @@ nodus-mcp = "nodus_mcp.nd:get_nd_root"
 Homepage = "https://github.com/Masterplanner25/nodus-mcp"
 Repository = "https://github.com/Masterplanner25/nodus-mcp"
 Changelog = "https://github.com/Masterplanner25/nodus-mcp/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Masterplanner25/nodus-mcp/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

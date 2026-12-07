@@ -2,6 +2,8 @@
 
 ## Supported versions
 
+Fixes go into a new release of the latest minor version. They are not backported.
+
 | Version | Supported |
 |---|---|
 | 0.1.x | Yes |
