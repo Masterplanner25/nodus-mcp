@@ -96,8 +96,11 @@ class EntryPointRoundtripTest(unittest.TestCase):
                 module_name="test.nd",
             )
         stdout = out.getvalue().strip()
+        # It pinned "0.1.0", the stale value index.nd reported from 0.1.1
+        # through 0.1.6, so it could not catch it (#17).
+        from nodus_mcp import __version__
         self.assertEqual(
-            stdout, "0.1.0",
+            stdout, __version__,
             f"Expected version string from mcp._version, got: {stdout!r}\n"
             f"stderr: {err.getvalue()}",
         )

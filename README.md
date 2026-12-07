@@ -162,8 +162,8 @@ bind, that turns the checking on for loopback names by default.
 #
 # After pip install nodus-mcp, any Nodus script can:
 #   import "nodus-mcp"
-# without additional configuration. (In 0.1.6 that module defines only
-# _version; MCP tools reach .nd code through std:tool, as above.)
+# without additional configuration. The module carries only the package
+# version, as _version; MCP tools reach .nd code through std:tool, as above.
 # See docs/guide/library-entry-points.md in nodus-lang for the contract.
 ```
 

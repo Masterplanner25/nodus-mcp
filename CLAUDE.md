@@ -110,10 +110,14 @@ red run and never passes one. The check that tells a flake from a regression is 
 full-suite re-run**. A green run of the file on its own is weaker evidence than it looks.
 **Never run two suites at once.**
 
-## Version — two sources, keep them equal
+## Version — three sources, keep them equal
 
-`pyproject.toml` `version` **and** `src/nodus_mcp/__init__.py` `__version__`. Bump both in
-the same commit. 0.1.4 shipped with `__init__.py` still on 0.1.3, so `nodus-mcp version`
+`pyproject.toml` `version`, `src/nodus_mcp/__init__.py` `__version__`, **and**
+`src/nodus_mcp/nd/index.nd` `_version`. Bump all three in the same commit. index.nd
+said 0.1.0 from 0.1.1 through 0.1.6 (#17), and the roundtrip test pinned that stale
+value; `tests/test_invariants.py::test_index_nd_version_matches_the_package` compares
+it now. index.nd carries only the version, by decision (2026-12-06): MCP tools reach
+`.nd` code through `std:tool`. 0.1.4 shipped with `__init__.py` still on 0.1.3, so `nodus-mcp version`
 reported the wrong release. PyPI is immutable, which is why 0.1.5 exists.
 `tests/test_invariants.py::test_version_is_not_dev` asserts they agree, and nothing ran it
 between that tag and nodus-lang's Gate 10a.
@@ -122,7 +126,7 @@ The CLI command is **`nodus-mcp version`**, a subcommand. `--version` is an argp
 
 ## Release
 
-1. Version bump in both sources, plus a `CHANGELOG.md` entry, in the PR that makes the
+1. Version bump in all three sources, plus a `CHANGELOG.md` entry, in the PR that makes the
    change. Date the entry when you release; if that needs its own PR, open one.
 2. From a clean tree: `rm -rf build dist src/*.egg-info`, then `python -m build`, then
    `python -m twine check dist/*`. `build/` survives a rebuild and can leak stale files.

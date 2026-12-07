@@ -175,3 +175,35 @@ def test_cli_entry_point_declared():
     content = pyproject.read_text()
     assert "nodus-mcp = " in content, "CLI entry point must be in pyproject.toml"
     assert "nodus_mcp.cli:main" in content, "CLI entry point must point to cli:main"
+
+
+# closes: #17
+def test_index_nd_version_matches_the_package():
+    """The .nd module behind `import "nodus-mcp"` reports the package version.
+
+    index.nd said `_version = "0.1.0"` from 0.1.1 through 0.1.6: the third
+    version source, which nothing compared. pyproject.toml, __init__.py and
+    index.nd must agree.
+    """
+    import pathlib
+    import re
+
+    from nodus_mcp import __version__
+    from nodus_mcp.nd import get_nd_root
+
+    index = (pathlib.Path(get_nd_root()) / "index.nd").read_text(encoding="utf-8")
+    found = re.findall(r'^let _version = "([^"]+)"', index, re.MULTILINE)
+    assert found == [__version__], (
+        f"index.nd _version {found!r} != __version__ {__version__!r}: bump all three"
+    )
+
+
+# closes: #17
+def test_index_nd_says_where_the_tools_are():
+    """The module exports only the version, and says so (decided 2026-12-06)."""
+    import pathlib
+
+    from nodus_mcp.nd import get_nd_root
+
+    index = (pathlib.Path(get_nd_root()) / "index.nd").read_text(encoding="utf-8")
+    assert "std:tool" in index and "carries only the version" in index
