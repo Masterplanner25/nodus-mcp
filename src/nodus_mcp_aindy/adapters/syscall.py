@@ -119,7 +119,6 @@ def registry_to_tool_list(
         # Try to enrich input_schema from the syscall layer.
         if syscall_registry is not None:
             try:
-                capability = entry.get("capability", "")
                 # Common convention: tool "memory.recall" → syscall "sys.v1.memory.read"
                 # There is no guaranteed mapping; skip silently if not found.
                 syscall_entry = getattr(syscall_registry, "get", lambda x: None)(

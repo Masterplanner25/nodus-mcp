@@ -34,7 +34,6 @@ from __future__ import annotations
 from typing import Any
 
 from .codec import McpCodec
-from .protocol.jsonrpc import METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL_ERROR
 from .protocol.messages import (
     METHOD_SERVER_DISCOVER,
     METHOD_TOOLS_LIST,
@@ -561,7 +560,8 @@ def _encode_request_state(
     modify it. Never put secrets, tokens, or credentials into the sentinel's
     state dict. Keep state minimal; it is on the wire.
     """
-    import base64 as _b64, json as _json
+    import base64 as _b64
+    import json as _json
     blob = {
         "t": tool_name,
         "a": orig_args,
@@ -578,7 +578,8 @@ def _decode_request_state(blob: str) -> dict | None:
     Returns None on any decode error — caller converts to -32602.
     Invalid base64/JSON is handled gracefully; opaqueness boundary enforced.
     """
-    import base64 as _b64, json as _json
+    import base64 as _b64
+    import json as _json
     try:
         return _json.loads(_b64.b64decode(blob).decode())
     except Exception:

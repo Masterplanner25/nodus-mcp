@@ -1,6 +1,5 @@
 import threading
 
-import pytest
 
 from nodus_mcp_aindy import ToolDefinition, ToolRegistry
 

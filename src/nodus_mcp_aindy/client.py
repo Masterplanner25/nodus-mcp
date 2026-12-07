@@ -21,7 +21,6 @@ import json
 import logging
 from typing import Any, Optional
 
-from .schema import json_schema_to_lightweight
 from .tool import ToolDefinition
 
 logger = logging.getLogger(__name__)

@@ -14,16 +14,13 @@ All tests use a MockRuntime (no real NodusRuntime needed — duck-typed).
 McpServer.dispatch() is called directly — no real transport, proving the
 dispatch logic is transport-independent (H/M seam).
 """
-import json
 
-import pytest
 
 from nodus_mcp.server import McpServer
-from nodus_mcp.protocol.jsonrpc import METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL_ERROR
+from nodus_mcp.protocol.jsonrpc import METHOD_NOT_FOUND
 from nodus_mcp.protocol.messages import (
     METHOD_SERVER_DISCOVER,
     METHOD_TOOLS_LIST,
-    METHOD_TOOLS_CALL,
 )
 
 

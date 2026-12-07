@@ -18,10 +18,15 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from typing import TYPE_CHECKING
 
 from . import __version__
 from .server import McpServer
 from .server_transport import StdioServerTransport, HttpServerTransport
+
+if TYPE_CHECKING:
+    from .client import McpClient
+    from .connection import McpConnection
 
 
 def _cmd_serve(args: argparse.Namespace) -> None:

@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  # `test` is the required status check on `main` (branch protection). Rename
+  # the job and the protection rule has to change with it, or every PR waits
+  # forever on a check that never reports.
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5  # actions/checkout v4.3.1
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # actions/setup-python v5.6.0
+        with:
+          # Every version the classifiers in pyproject.toml claim. The last one
+          # listed becomes `python`: 3.10, the requires-python floor, which the
+          # build and wheel steps below use. One job on purpose: a matrix would
+          # rename the check to `test (3.10)` and so on.
+          python-version: |
+            3.13
+            3.12
+            3.11
+            3.10
+
+      # mcp, starlette and uvicorn are not declared (consumers install them);
+      # nodus_mcp_aindy needs them, and without them its tests skip silently.
+      # nodus-lang comes from PyPI through the declared dependency.
+      - name: Install (mcp 1.x)
+        run: python -m pip install -e . pytest "mcp>=1,<2" uvicorn ruff==0.17.6
+
+      - name: Ruff
+        run: python -m ruff check .
+
+      # NodusServer picks one branch per mcp major at import (_SDK_V2). Each run
+      # asserts which branch it is on, so a green run on one major is never
+      # read as both.
+      - name: Pytest, mcp 1.x (3.10)
+        run: |
+          python -c "import nodus_mcp_aindy.server as s; assert not s._SDK_V2, 'expected the 1.x branch'"
+          python -m pytest tests -q -rs
+
+      - name: Pytest, mcp 1.x (3.11, 3.12, 3.13)
+        run: |
+          for v in 3.11 3.12 3.13; do
+            python$v -m pip install --quiet -e . pytest "mcp>=1,<2" uvicorn
+            python$v -c "import nodus_mcp_aindy.server as s; assert not s._SDK_V2, 'expected the 1.x branch'"
+            python$v -m pytest tests -q -rs
+          done
+
+      - name: Pytest, mcp 2.x (3.13)
+        run: |
+          python3.13 -m venv /tmp/mcp2
+          /tmp/mcp2/bin/python -m pip install --quiet -e . pytest "mcp>=2,<3" uvicorn
+          /tmp/mcp2/bin/python -c "import nodus_mcp_aindy.server as s; assert s._SDK_V2, 'expected the 2.x branch'"
+          /tmp/mcp2/bin/python -m pytest tests -q -rs
+
+      # The release uploads these files as built, so check here that they
+      # build and that PyPI will accept the metadata.
+      - name: Build and check the distribution
+        run: |
+          python -m pip install --quiet build twine
+          python -m build
+          python -m twine check dist/*
+
+      # Installed with its declared dependencies only (no mcp), from /tmp so
+      # the checkout cannot shadow it. The version is written in two places and
+      # 0.1.4 shipped with them disagreeing; `nodus-mcp version` must print the
+      # metadata's version. The nodus.nd entry point must resolve to a shipped
+      # index.nd. nodus_mcp_aindy must import without the mcp SDK.
+      - name: Installed wheel smoke test (no mcp)
+        run: |
+          python -m venv /tmp/wheel-venv
+          /tmp/wheel-venv/bin/python -m pip install --quiet "$(ls dist/*.whl)"
+          cd /tmp
+          /tmp/wheel-venv/bin/python -c "
+          import importlib.metadata as m, importlib.util, pathlib
+          import nodus_mcp, nodus_mcp_aindy
+          assert '/tmp/wheel-venv/' in nodus_mcp.__file__, nodus_mcp.__file__
+          assert importlib.util.find_spec('mcp') is None, 'mcp installed without being declared'
+          assert nodus_mcp.__version__ == m.version('nodus-mcp'), (nodus_mcp.__version__, m.version('nodus-mcp'))
+          (ep,) = [e for e in m.entry_points(group='nodus.nd') if e.name == 'nodus-mcp']
+          root = pathlib.Path(ep.load()())
+          assert (root / 'index.nd').is_file(), root
+          print('ok', nodus_mcp.__version__, root)
+          "
+          test "$(/tmp/wheel-venv/bin/nodus-mcp version)" = "nodus-mcp $(/tmp/wheel-venv/bin/python -c 'import importlib.metadata as m; print(m.version("nodus-mcp"))')" || { echo "nodus-mcp version: $(/tmp/wheel-venv/bin/nodus-mcp version)"; exit 1; }

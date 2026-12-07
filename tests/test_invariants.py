@@ -7,8 +7,6 @@ the referenced decision or design doc before concluding the test is wrong.
 This file does not test new behavior — it catalogs that the standing
 assertions from each phase are present and names what each protects.
 """
-import importlib
-import inspect
 
 
 def test_a_rc_purity_gate_exists():

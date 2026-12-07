@@ -25,7 +25,6 @@ from nodus_mcp.connection import McpConnection, ActiveElicitationRegistry
 from nodus_mcp.protocol.messages import (
     RESULT_TYPE_INPUT_REQUIRED,
     ToolErrorCategory,
-    METHOD_TOOLS_CALL,
 )
 from nodus_mcp.transport import McpTransport, TransportError
 
@@ -229,7 +228,8 @@ def test_http_seam_tc1_success():
 
 def test_http_seam_tc2_decline():
     """G2 seam-proof TC-2: decline over HTTP transport."""
-    handler = lambda req: {"action": "decline"}
+    def handler(req):
+        return {"action": "decline"}
     result = _run([_input_required([{"id": "q1"}], "s1")], handler=handler)
     assert result.get("isError") is not True
     payload = json.loads(result["content"][0]["text"])
@@ -259,7 +259,8 @@ def test_http_seam_tc4_unsupported():
 
 def test_http_seam_tc5_rounds_exceeded():
     """G2 seam-proof TC-5: rounds_exceeded over HTTP transport."""
-    handler = lambda req: {"action": "accept", "content": {"q1": "y"}}
+    def handler(req):
+        return {"action": "accept", "content": {"q1": "y"}}
     canned = [_input_required([{"id": "q1"}], f"s{i}") for i in range(5)]
     result = _run(canned, handler=handler, max_rounds=2)
     assert result.get("isError") is True
@@ -276,7 +277,8 @@ def test_http_mrtr_3_rounds_discrete_posts():
     import base64
     s1 = base64.b64encode(b'{"r":1}').decode()
     s2 = base64.b64encode(b'{"r":2}').decode()
-    handler = lambda req: {"action": "accept", "content": {"q1": "yes"}}
+    def handler(req):
+        return {"action": "accept", "content": {"q1": "yes"}}
 
     transport = MockHttpTransport([
         _input_required([{"id": "q1", "message": "round 1"}], s1),
