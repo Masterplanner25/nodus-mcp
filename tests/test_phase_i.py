@@ -23,7 +23,6 @@ McpServer.dispatch() called directly — no transport.
 """
 import json
 
-import pytest
 
 from nodus_mcp.server import McpServer, _validate_args
 from nodus_mcp.protocol.jsonrpc import METHOD_NOT_FOUND, INVALID_PARAMS

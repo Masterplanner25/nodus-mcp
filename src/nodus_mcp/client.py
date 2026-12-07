@@ -18,10 +18,8 @@ from __future__ import annotations
 
 import json
 import threading
-from dataclasses import dataclass, field
 from typing import Callable
 
-from .codec import McpCodec
 from .connection import ActiveElicitationRegistry, McpConnection, TEARDOWN_SENTINEL
 from .protocol.jsonrpc import METHOD_NOT_FOUND, INVALID_PARAMS
 from .protocol.messages import (
@@ -38,7 +36,6 @@ from .protocol.messages import (
     RequestMeta,
     ToolCallResult,
     ToolContent,
-    ToolDefinition,
     ToolErrorCategory,
 )
 from .transport import McpTransport, TransportError

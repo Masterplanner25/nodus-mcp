@@ -18,14 +18,11 @@ All HTTP tests start the server in a background thread; use httpx for requests.
 Stdio unit tests use BytesIO + threading (no subprocess needed for unit coverage;
 subprocess integration test proves real stdin/stdout works).
 """
-import io
 import json
 import sys
 import threading
-import time
 
 import httpx
-import pytest
 
 from nodus_mcp.server import McpServer
 from nodus_mcp.server_transport import StdioServerTransport, HttpServerTransport
@@ -36,9 +33,8 @@ from nodus_mcp.protocol.messages import (
     METHOD_SERVER_DISCOVER,
     RESULT_TYPE_INPUT_REQUIRED,
     ElicitationRequest,
-    ToolErrorCategory,
 )
-from nodus_mcp.protocol.jsonrpc import next_request_id, METHOD_NOT_FOUND
+from nodus_mcp.protocol.jsonrpc import next_request_id
 
 
 # ── Mock runtime + helpers ────────────────────────────────────────────────────
@@ -117,7 +113,7 @@ def test_m1_stdio_dispatches_request():
 
     stdin_pipe = _PipeBuffer()
     stdout_pipe = _PipeBuffer()
-    t = _start_stdio_server(server, stdin=stdin_pipe.reader, stdout=stdout_pipe.writer)
+    _start_stdio_server(server, stdin=stdin_pipe.reader, stdout=stdout_pipe.writer)
 
     # Write a tools/list request
     stdin_pipe.writer.write(_rpc_frame(METHOD_TOOLS_LIST, {}))
@@ -355,7 +351,8 @@ def test_m2_no_session_between_posts():
     import http.server as _hs
     _orig = _hs.HTTPServer.__init__
     def _patch(self, *a, **kw):
-        _orig(self, *a, **kw); ready.set()
+        _orig(self, *a, **kw)
+        ready.set()
     _hs.HTTPServer.__init__ = _patch
     th = threading.Thread(target=t.serve, args=(counting_handler,), daemon=True)
     th.start()

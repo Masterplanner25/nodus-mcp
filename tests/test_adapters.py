@@ -2,15 +2,12 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from typing import Any
 
 from nodus_mcp_aindy import (
-    ToolDefinition,
     agent_tool_to_definition,
     registry_to_tool_list,
     syscall_entry_to_tool,
 )
-from nodus_mcp_aindy.naming import syscall_to_mcp_name
 
 
 def _entry(**kwargs) -> SimpleNamespace:
@@ -118,7 +115,8 @@ def test_agent_tool_handler_from_entry():
 
 
 def test_agent_tool_handler_override():
-    override = lambda a: {"overridden": True}
+    def override(a):
+        return {"overridden": True}
     entry = {"fn": lambda _: {}, "description": "", "risk": "high"}
     t = agent_tool_to_definition("my_tool", entry, handler=override)
     assert t.handler({}) == {"overridden": True}

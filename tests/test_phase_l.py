@@ -21,10 +21,9 @@ import base64
 import json
 import threading
 
-import pytest
 
 from nodus_mcp.server import McpServer, _encode_request_state, _decode_request_state
-from nodus_mcp.protocol.jsonrpc import METHOD_NOT_FOUND, INVALID_PARAMS
+from nodus_mcp.protocol.jsonrpc import INVALID_PARAMS
 from nodus_mcp.protocol.messages import (
     METHOD_TOOLS_CALL,
     RESULT_TYPE_INPUT_REQUIRED,

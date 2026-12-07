@@ -40,7 +40,7 @@ import json
 import logging
 from typing import Any, Callable, Optional, Sequence
 
-from .tool import ToolDefinition, ToolRegistry
+from .tool import ToolRegistry
 
 logger = logging.getLogger(__name__)
 

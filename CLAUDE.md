@@ -141,10 +141,18 @@ PowerShell `Out-File` that adds a UTF-8 BOM.
 
 ## PR workflow
 
-`main` is branch-protected: a PR is required, with 0 approvals and **no required status
-checks**. **There is no CI in this repo.** The local runs under both SDK majors are the only
-test gate, so state them in the PR body. Branch, push, `gh pr create`, then
-`gh pr merge --squash --delete-branch`.
+`main` is protected: a PR, the `test` check passing on an up-to-date branch, admins
+included; no force-push or deletion. Branches delete on merge. Branch, push,
+`gh pr create`; the user merges.
+
+**CI** (`.github/workflows/ci.yml`, one job named `test`) runs on every push and PR:
+ruff 0.17.6 (rule set stated in `pyproject.toml`); the suite under **mcp 1.x** on 3.10,
+3.11, 3.12 and 3.13 and under **mcp 2.x** on 3.13, each run first asserting which
+`_SDK_V2` branch it is on; a build plus `twine check`; and the installed wheel with no
+mcp (both versions agree, `nodus-mcp version` prints the metadata's, the `nodus.nd` entry
+point resolves to a shipped `index.nd`). `test` is the required status check; rename the
+job and the protection rule must change with it. **mypy does not run yet**: 27 errors on
+2026-12-06, some from the two SDK majors' branches.
 
 ## Gotchas (each cost time at least once)
 

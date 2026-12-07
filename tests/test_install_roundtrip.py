@@ -12,7 +12,6 @@ It does NOT test any MCP protocol behaviour — that comes in Phase A+.
 import io
 import os
 import sys
-import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 

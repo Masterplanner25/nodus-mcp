@@ -12,22 +12,20 @@ All concurrency tests use real StdioTransport + real subprocess scripts.
 F1/F2/F3 logic tests use mock inbound-handler directly (no subprocess needed
 for the handler-dispatch logic itself).
 """
-import json
 import sys
 import threading
 import time
 
-import pytest
 
 from nodus_mcp.stdio import StdioTransport
 from nodus_mcp.client import McpClient
-from nodus_mcp.connection import McpConnection, ActiveElicitationRegistry
+from nodus_mcp.connection import McpConnection
 from nodus_mcp.protocol.messages import (
     METHOD_ROOTS_LIST,
     METHOD_SAMPLING_CREATE_MESSAGE,
     METHOD_ELICITATION_CREATE,
 )
-from nodus_mcp.transport import McpTransport, TransportError
+from nodus_mcp.transport import McpTransport
 
 
 # ── Helper: build an inbound handler via a real McpClient ─────────────────────
@@ -144,7 +142,6 @@ def test_routing_third_case_dispatch_discriminator():
     transport = StdioTransport(_argv(_SILENT))
 
     routed_as_inbound = []
-    routed_as_response = []
 
     # Patch _handle_inbound_request to record calls
     orig_handle = transport._handle_inbound_request

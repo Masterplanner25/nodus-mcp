@@ -15,7 +15,6 @@ import json
 import time
 import threading
 
-import pytest
 
 from nodus_mcp.client import (
     McpClient,
@@ -24,10 +23,9 @@ from nodus_mcp.client import (
     _DEFAULT_MAX_ROUNDS,
     _CLIENT_META,
 )
-from nodus_mcp.connection import ActiveElicitationRegistry, TEARDOWN_SENTINEL
+from nodus_mcp.connection import ActiveElicitationRegistry
 from nodus_mcp.protocol.messages import (
     METHOD_TOOLS_CALL,
-    METHOD_SERVER_DISCOVER,
     RESULT_TYPE_INPUT_REQUIRED,
     ToolErrorCategory,
 )
@@ -144,7 +142,8 @@ def test_tc1_transport_error_returns_transport_error_category():
 
 def test_tc2_decline_is_not_an_error():
     """TC-2: Decline — is_error=False so tool can distinguish from broken elicitation."""
-    handler = lambda req: {"action": "decline"}
+    def handler(req):
+        return {"action": "decline"}
     result = _run(
         [_input_required([{"id": "q1", "message": "sure?"}], "state-xyz")],
         handler=handler,
@@ -234,7 +233,8 @@ def test_tc4_unsupported_check_is_at_first_input_required_not_at_discovery():
 
 def test_tc5_rounds_exceeded_stops_loop():
     """TC-5: rounds_exceeded — loop hits cap before success."""
-    handler = lambda req: {"action": "accept", "content": {"q1": "yes"}}
+    def handler(req):
+        return {"action": "accept", "content": {"q1": "yes"}}
     # Server keeps returning InputRequiredResult — the cap protects against runaway
     canned = [
         _input_required([{"id": "q1"}], f"state-{i}") for i in range(15)
@@ -248,7 +248,8 @@ def test_tc5_rounds_exceeded_stops_loop():
 
 def test_tc5_rounds_exceeded_cap_is_configurable():
     """TC-5: cap is configurable; a cap of 1 stops after one round."""
-    handler = lambda req: {"action": "accept", "content": {"q1": "yes"}}
+    def handler(req):
+        return {"action": "accept", "content": {"q1": "yes"}}
     canned = [
         _input_required([{"id": "q1"}], "s1"),  # round 1
         _input_required([{"id": "q1"}], "s2"),  # would be round 2
@@ -263,7 +264,8 @@ def test_tc5_at_cap_not_over():
     """TC-5: exactly max_rounds rounds should succeed; max_rounds+1 exceeds."""
     # With max_rounds=2: 2 rounds → success on 3rd response
     accepted = {"action": "accept", "content": {"q1": "yes"}}
-    handler = lambda req: accepted
+    def handler(req):
+        return accepted
     canned = [
         _input_required([{"id": "q1"}], "s1"),  # round 1 → ok (1 <= 2)
         _input_required([{"id": "q1"}], "s2"),  # round 2 → ok (2 <= 2)
@@ -285,7 +287,8 @@ def test_3_round_continuity_carries_request_state():
     state_r2 = base64.b64encode(b'{"round":2}').decode()
 
     accepted = {"action": "accept", "content": {"q1": "yes"}}
-    handler = lambda req: accepted
+    def handler(req):
+        return accepted
 
     transport = MockTransport([
         _input_required([{"id": "q1", "message": "first?"}], state_r1),
@@ -317,7 +320,8 @@ def test_3_round_request_state_is_never_decoded():
     # Use a deliberately invalid base64 string — the client should just echo it
     # without attempting to decode it. If it decodes, it would raise an error.
     invalid_b64 = "NOT_VALID_BASE64!@#$"
-    handler = lambda req: {"action": "accept", "content": {"q1": "y"}}
+    def handler(req):
+        return {"action": "accept", "content": {"q1": "y"}}
     transport = MockTransport([
         _input_required([{"id": "q1"}], invalid_b64),
         _success_response("ok"),
@@ -398,7 +402,6 @@ def test_mcp_client_connect_discovers_tools():
 
 def test_mcp_client_connect_registers_with_runtime():
     """connect() with a runtime calls tool_registry.register for each tool."""
-    from nodus_mcp.client import _CLIENT_META
 
     registered = {}
 
@@ -429,14 +432,6 @@ def test_mcp_client_connect_registers_with_runtime():
 
 def test_mcp_client_set_elicitation_handler_after_connect():
     """Handler can be set after connect(); active for subsequent calls."""
-    discover_resp = {"result": {"serverInfo": {}, "tools": [
-        {"name": "ask", "description": "Asks", "inputSchema": {"type": "object"}},
-    ]}}
-    call_transport = MockTransport([
-        _input_required([{"id": "q1"}], "s1"),
-        _success_response("answered"),
-    ])
-
     # Wrap transport to reuse it post-connect
     class SequencedTransport(McpTransport):
         def __init__(self):
@@ -457,7 +452,7 @@ def test_mcp_client_set_elicitation_handler_after_connect():
 
     transport = SequencedTransport()
     client = McpClient()
-    conn = client.connect(transport, alias="s")
+    client.connect(transport, alias="s")
 
     # Set handler AFTER connect
     client.set_elicitation_handler(
@@ -486,7 +481,8 @@ def test_client_meta_in_every_request():
         _input_required([{"id": "q1"}], "s1"),
         _success_response("ok"),
     ])
-    handler = lambda req: {"action": "accept", "content": {"q1": "y"}}
+    def handler(req):
+        return {"action": "accept", "content": {"q1": "y"}}
     _run_tools_call(
         "tool", {}, transport, handler, None,
         _DEFAULT_TIMEOUT_S, _DEFAULT_MAX_ROUNDS, lambda: _CLIENT_META,

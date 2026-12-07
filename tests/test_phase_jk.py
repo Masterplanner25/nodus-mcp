@@ -19,9 +19,7 @@ Standing assertions:
   J: no resources/subscribe route (standing assertion mirroring TD-006)
   Both: reuse D/E types (server emits, client parses — same dataclass, no drift)
 """
-import json
 
-import pytest
 
 from nodus_mcp.server import McpServer
 from nodus_mcp.protocol.jsonrpc import METHOD_NOT_FOUND, INVALID_PARAMS
@@ -34,9 +32,6 @@ from nodus_mcp.protocol.messages import (
     ResourceDescriptor,
     ResourceContent,
     PromptDescriptor,
-    PromptArgument,
-    PromptMessage,
-    PromptMessageContent,
 )
 
 

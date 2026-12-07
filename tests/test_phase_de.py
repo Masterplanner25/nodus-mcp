@@ -20,7 +20,7 @@ import json
 
 import pytest
 
-from nodus_mcp.client import McpClient, _simple_call, _CLIENT_META
+from nodus_mcp.client import McpClient, _simple_call
 from nodus_mcp.protocol.messages import (
     METHOD_RESOURCES_LIST,
     METHOD_RESOURCES_READ,

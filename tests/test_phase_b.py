@@ -8,7 +8,6 @@ The two standing assertions (FM-1 and FM-3) are the real exit criterion for B:
   FM-3: close() during parked elicitation wakes the handler with TEARDOWN_SENTINEL
          while the reader thread is still alive
 """
-import json
 import sys
 import threading
 import time

@@ -411,7 +411,7 @@ def test_active_elicitation_registry_teardown_wakes_parked_thread():
 
 
 def test_active_elicitation_registry_unregister_before_teardown():
-    from nodus_mcp.connection import ActiveElicitationRegistry, TEARDOWN_SENTINEL
+    from nodus_mcp.connection import ActiveElicitationRegistry
     registry = ActiveElicitationRegistry()
     result_box = [None]
     wake_event = threading.Event()
@@ -427,7 +427,8 @@ def test_active_elicitation_registry_multiple_concurrent():
     N = 5
     boxes = [[None] for _ in range(N)]
     events = [threading.Event() for _ in range(N)]
-    tokens = [registry.register(boxes[i], events[i]) for i in range(N)]
+    for i in range(N):
+        registry.register(boxes[i], events[i])
 
     registry.teardown()
 
