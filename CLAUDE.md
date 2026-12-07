@@ -165,6 +165,9 @@ point resolves to a shipped `index.nd`). `test` is the required status check; re
 job and the protection rule must change with it. **mypy does not run yet**: 27 errors on
 2026-12-06, some from the two SDK majors' branches.
 
+`Session Handoff Summary.md` at the root is gitignored: local notes on where work stopped,
+never committed. History is in git and `CHANGELOG.md`; durable rules go here.
+
 ## Gotchas (each cost time at least once)
 
 - **Don't `Mount` an app whose session manager lives in its lifespan.** Starlette never runs

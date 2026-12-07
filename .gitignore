@@ -24,3 +24,6 @@ Thumbs.db
 .coverage
 htmlcov/
 .ruff_cache/
+
+# Local notes on where work stopped; never committed
+Session Handoff Summary.md
