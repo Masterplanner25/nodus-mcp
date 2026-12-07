@@ -83,7 +83,8 @@ jobs:
       # the checkout cannot shadow it. The version is written in two places and
       # 0.1.4 shipped with them disagreeing; `nodus-mcp version` must print the
       # metadata's version. The nodus.nd entry point must resolve to a shipped
-      # index.nd. nodus_mcp_aindy must import without the mcp SDK.
+      # index.nd. nodus_mcp_aindy must import without the mcp SDK, and say which
+      # package to install when a class needs it.
       - name: Installed wheel smoke test (no mcp)
         run: |
           python -m venv /tmp/wheel-venv
@@ -98,6 +99,13 @@ jobs:
           (ep,) = [e for e in m.entry_points(group='nodus.nd') if e.name == 'nodus-mcp']
           root = pathlib.Path(ep.load()())
           assert (root / 'index.nd').is_file(), root
+          # Without the SDK, the error must name the package to install (#27).
+          try:
+              nodus_mcp_aindy.NodusServer(nodus_mcp_aindy.ToolRegistry())
+          except ImportError as exc:
+              assert 'pip install mcp ' in str(exc), str(exc)
+          else:
+              raise AssertionError('NodusServer built without the mcp SDK')
           print('ok', nodus_mcp.__version__, root)
           "
           test "$(/tmp/wheel-venv/bin/nodus-mcp version)" = "nodus-mcp $(/tmp/wheel-venv/bin/python -c 'import importlib.metadata as m; print(m.version("nodus-mcp"))')" || { echo "nodus-mcp version: $(/tmp/wheel-venv/bin/nodus-mcp version)"; exit 1; }

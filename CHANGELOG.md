@@ -19,6 +19,11 @@
   server-initiated request raised it in a daemon thread, printing a traceback. All three
   now write through one helper that checks under the write lock and turns `OSError` and
   `ValueError` into `TransportError`. A reply that cannot be sent is still dropped.
+- **#27: without the `mcp` SDK, `NodusServer` and `MCPClientAdapter` say to install `mcp`.**
+  Both said `pip install nodus-mcp`, which does not install it: nodus-mcp leaves the SDK
+  undeclared so you can choose the major. `NodusServer`'s message also called mcp "a
+  required dependency". Both now raise one shared message:
+  `pip install mcp  (1.x or 2.x)`.
 
 ---
 

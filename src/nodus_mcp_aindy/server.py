@@ -40,6 +40,7 @@ import json
 import logging
 from typing import Any, Callable, Optional, Sequence
 
+from ._sdk import missing_sdk_error
 from .tool import ToolRegistry
 
 logger = logging.getLogger(__name__)
@@ -169,10 +170,7 @@ class NodusServer:
         auth_hook: Optional[Callable[[str, dict, dict], None]] = None,
     ) -> None:
         if not _MCP_AVAILABLE:
-            raise ImportError(
-                "mcp package is required for NodusServer. "
-                "Install with: pip install nodus-mcp  (mcp is a required dependency)"
-            )
+            raise missing_sdk_error("NodusServer")
         self._registry = registry
         self._name = name
         self._version = version
