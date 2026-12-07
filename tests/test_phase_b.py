@@ -8,6 +8,8 @@ The two standing assertions (FM-1 and FM-3) are the real exit criterion for B:
   FM-3: close() during parked elicitation wakes the handler with TEARDOWN_SENTINEL
          while the reader thread is still alive
 """
+import ast
+import inspect
 import sys
 import threading
 import time
@@ -443,3 +445,49 @@ def test_newline_delimited_framing():
         assert r1["id"] != r2["id"]
     finally:
         t.close()
+
+
+# ── Writes after close() has closed the pipe (#26) ────────────────────────────
+# close() can close stdin between a caller's _closed check and its write. Closing
+# the pipe directly reproduces that window deterministically.
+
+# closes: #26
+@pytest.mark.parametrize("send", [
+    lambda t: t.send_request("tools/call", {}),
+    lambda t: t.send_notification("notifications/x", {}),
+], ids=["send_request", "send_notification"])
+def test_write_to_a_closed_pipe_raises_transport_error(send):
+    t = StdioTransport(_argv(_SILENT_SERVER))
+    try:
+        t._stdin.close()
+        with pytest.raises(TransportError):
+            send(t)
+    finally:
+        t.close()
+
+
+# closes: #26
+def test_response_to_a_closed_pipe_is_dropped_quietly():
+    t = StdioTransport(_argv(_SILENT_SERVER))
+    try:
+        t._stdin.close()
+        t._send_raw_response({"jsonrpc": "2.0", "id": 1, "result": {}})
+    finally:
+        t.close()
+
+
+# closes: #26
+def test_every_stdin_write_goes_through_the_one_helper():
+    """The closed check lives in _write; a direct write elsewhere would bypass it."""
+    import nodus_mcp.stdio as stdio_module
+
+    tree = ast.parse(inspect.getsource(stdio_module))
+    writers = set()
+    for fn in ast.walk(tree):
+        if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for node in ast.walk(fn):
+                if (isinstance(node, ast.Attribute) and node.attr == "write"
+                        and isinstance(node.value, ast.Attribute)
+                        and node.value.attr == "_stdin"):
+                    writers.add(fn.name)
+    assert writers == {"_write"}
