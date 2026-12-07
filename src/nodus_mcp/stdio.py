@@ -114,20 +114,11 @@ class StdioTransport(McpTransport):
             self._pending[req_id] = waiter
 
         try:
-            raw = self._codec.encode_request(method, params, id=req_id)
-            with self._write_lock:
-                if self._stdin.closed:
-                    raise TransportError("Stdin pipe is closed")
-                self._stdin.write(raw)
-                self._stdin.flush()
+            self._write(self._codec.encode_request(method, params, id=req_id))
         except TransportError:
             with self._pending_lock:
                 self._pending.pop(req_id, None)
             raise
-        except OSError as exc:
-            with self._pending_lock:
-                self._pending.pop(req_id, None)
-            raise TransportError(f"Write failed: {exc}")
 
         # Block until the reader thread delivers a response (or dies / we close).
         # Process death unblocks via _read_loop's finally → _fail_all_pending.
@@ -147,13 +138,7 @@ class StdioTransport(McpTransport):
         with self._pending_lock:
             if self._closed:
                 raise TransportError("Transport is closed")
-        raw = self._codec.encode_notification(method, params)
-        try:
-            with self._write_lock:
-                self._stdin.write(raw)
-                self._stdin.flush()
-        except OSError as exc:
-            raise TransportError(f"Write failed: {exc}")
+        self._write(self._codec.encode_notification(method, params))
 
     def close(self) -> None:
         """Shut down the transport (doc 3 D3 teardown order).
@@ -326,13 +311,27 @@ class StdioTransport(McpTransport):
         """
         if self._closed:
             return
-        raw = self._codec.encode_response(response)
+        try:
+            self._write(self._codec.encode_response(response))
+        except TransportError:
+            pass    # the server is gone or we are closing: nobody to answer
+
+    def _write(self, raw: bytes) -> None:
+        """Write one frame to the server's stdin. Every write goes through here (#26).
+
+        close() can close the pipe between a caller's _closed check and its
+        write, so the closed check is repeated under _write_lock. Writing to a
+        closed BufferedWriter raises ValueError, not OSError, so both become
+        TransportError.
+        """
         try:
             with self._write_lock:
+                if self._stdin.closed:
+                    raise TransportError("Stdin pipe is closed")
                 self._stdin.write(raw)
                 self._stdin.flush()
-        except OSError:
-            pass
+        except (OSError, ValueError) as exc:
+            raise TransportError(f"Write failed: {exc}") from exc
 
     # ── Introspection (used in tests and diagnostics) ─────────────────────────
 

@@ -12,6 +12,13 @@
   unauthenticated client cannot make the server read an arbitrarily large one. A
   malformed `Content-Length` on that path is treated as no body. Authenticated requests
   are unchanged.
+- **#26: `StdioTransport` treats a pipe closed by `close()` the same on every write.**
+  Only `send_request` checked that the server's stdin was still open. If `close()` ran
+  between a caller's check and its write, `send_notification` raised a bare
+  `ValueError: write to closed file` instead of `TransportError`, and a reply to a
+  server-initiated request raised it in a daemon thread, printing a traceback. All three
+  now write through one helper that checks under the write lock and turns `OSError` and
+  `ValueError` into `TransportError`. A reply that cannot be sent is still dropped.
 
 ---
 
