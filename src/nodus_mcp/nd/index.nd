@@ -1,4 +1,9 @@
-// nodus-mcp — MCP library for Nodus
-// v0.1.0 — MCP 2026-07-28 RC, bidirectional client/server, bearer-token auth.
-
-let _version = "0.1.0"
+// nodus-mcp: the .nd side of the nodus.nd entry point.
+//
+// `import "nodus-mcp"` resolves to this module, and it carries only the version.
+// MCP tools are not here: a Python host connects a server with McpClient, and
+// each of its tools is registered in the host runtime's tool registry as
+// mcp.<alias>.<tool name>, which .nd code calls through std:tool.
+// The package version; tests/test_invariants.py checks it equals __version__
+// and pyproject.toml (#17: it said 0.1.0 from 0.1.1 through 0.1.6).
+let _version = "0.1.6"

@@ -15,6 +15,14 @@
   file listed, replacing the `License ::` classifier; keywords and an Issues link are
   added.
 
+### Fixed
+
+- **#17: `import "nodus-mcp"` reports the package version.** The `.nd` module said
+  `_version` was `0.1.0` in every release from 0.1.1 through 0.1.6, and the roundtrip
+  test pinned that stale value. A test now checks `index.nd`, `__init__.py` and
+  `pyproject.toml` agree. The module still exports only the version, by decision, and
+  now says so: MCP tools reach `.nd` code through `std:tool` once a host connects them.
+
 ---
 
 ## [0.1.6] — 2026-11-09

@@ -77,8 +77,9 @@ request, and nothing merges until the `test` check passes on a branch up to date
 2. Add tests for any new behaviour.
 3. Add an entry under `[Unreleased]` in `CHANGELOG.md` in the same pull request, for
    any change a user could notice. Reference the issue number.
-4. Bump the version in **both** `pyproject.toml` and `src/nodus_mcp/__init__.py` only
-   in a release; CI fails if they differ.
+4. Bump the version only in a release, in **all three** places: `pyproject.toml`,
+   `src/nodus_mcp/__init__.py` and `src/nodus_mcp/nd/index.nd`. The tests fail if they
+   differ.
 5. Open a pull request saying what changes and why. CI (`.github/workflows/ci.yml`)
    runs ruff, the suite under mcp 1.x on Python 3.10-3.13 and under mcp 2.x on
    3.13, a build with `twine check`, and a smoke test of the installed wheel.
