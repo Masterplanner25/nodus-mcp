@@ -101,6 +101,10 @@ class StdioServerTransport(McpServerTransport):
 
 # ── M2: HttpServerTransport ───────────────────────────────────────────────────
 
+# The most an unauthenticated request's body is read before its 401 (#25).
+_MAX_DRAIN_BYTES = 1 << 20
+
+
 class HttpServerTransport(McpServerTransport):
     """MCP server transport for HTTP mode.
 
@@ -156,6 +160,12 @@ class HttpServerTransport(McpServerTransport):
                     auth = self.headers.get("Authorization", "")
                     expected = f"Bearer {transport._bearer_token}"
                     if auth != expected:
+                        # Read the body before answering (#25). Closing a socket
+                        # with unread data makes Windows send a reset, and the
+                        # client could see WinError 10053 instead of the 401. The
+                        # read is capped: an unauthenticated client cannot make
+                        # the server read an arbitrarily large body.
+                        self._drain_body()
                         self._send_json(401, {"error": "Unauthorized"})
                         return
 
@@ -176,6 +186,14 @@ class HttpServerTransport(McpServerTransport):
                 response = handler(method, params, req_id)
 
                 self._send_json(200, response)
+
+            def _drain_body(self) -> None:
+                try:
+                    length = int(self.headers.get("Content-Length", 0))
+                except ValueError:
+                    return
+                if 0 < length <= _MAX_DRAIN_BYTES:
+                    self.rfile.read(length)
 
             def _send_json(self, status: int, body: dict) -> None:
                 raw = json.dumps(body, separators=(",", ":")).encode()

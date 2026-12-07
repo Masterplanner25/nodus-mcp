@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **#25: a request with a missing or wrong bearer token always gets its 401.**
+  `HttpServerTransport` answered without reading the request body. On Windows, closing a
+  socket that still holds unread data sends a reset, so a client sometimes saw
+  `WinError 10053` (connection aborted) instead of the 401: about 1 request in 10, and
+  nearly always with a 64 KiB body. The body is now read first, up to 1 MiB, so an
+  unauthenticated client cannot make the server read an arbitrarily large one. A
+  malformed `Content-Length` on that path is treated as no body. Authenticated requests
+  are unchanged.
+
 ---
 
 ## [0.1.8] — 2026-12-06

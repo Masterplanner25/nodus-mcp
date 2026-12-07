@@ -23,6 +23,7 @@ import sys
 import threading
 
 import httpx
+import pytest
 
 from nodus_mcp.server import McpServer
 from nodus_mcp.server_transport import StdioServerTransport, HttpServerTransport
@@ -282,6 +283,51 @@ def test_m2_bearer_missing_returns_401():
             json={"jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": {}},
         )
         assert resp.status_code == 401
+    finally:
+        t.close()
+
+
+# closes: #25
+@pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer wrong"}], ids=["missing", "wrong"])
+def test_m2_unauthenticated_request_with_a_body_always_gets_401(headers):
+    """The server reads the body before its 401, so the client reads the 401.
+
+    It answered without reading, and on Windows closing a socket with unread
+    data sends a reset: the client saw WinError 10053 about 1 time in 10, more
+    with a larger body. Fifteen requests with a 64 KiB body each make that
+    near-certain on the old code.
+    """
+    server = McpServer()
+    t, port = _start_http_server(server, bearer_token="secret")
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "server/discover",
+                       "params": {"pad": "x" * 65536}}).encode()
+    # 127.0.0.1, not localhost: the server binds IPv4 only, and on Windows each
+    # localhost connection first tries IPv6, about 2 s apiece.
+    try:
+        with httpx.Client() as client:
+            for _ in range(15):
+                resp = client.post(f"http://127.0.0.1:{port}", content=body,
+                                   headers={"Content-Type": "application/json", **headers})
+                assert resp.status_code == 401
+                assert resp.json() == {"error": "Unauthorized"}
+    finally:
+        t.close()
+
+
+# closes: #25
+def test_m2_malformed_content_length_without_auth_gets_401():
+    import socket
+
+    server = McpServer()
+    t, port = _start_http_server(server, bearer_token="secret")
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
+            sock.sendall(b"POST / HTTP/1.1\r\nHost: localhost\r\n"
+                         b"Content-Length: not-a-number\r\n\r\n")
+            reply = b""
+            while chunk := sock.recv(4096):
+                reply += chunk
+        assert reply.startswith(b"HTTP/1.0 401"), reply[:80]
     finally:
         t.close()
 
