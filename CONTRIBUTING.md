@@ -35,9 +35,14 @@ at a time, and re-run the whole suite serially before calling a failure a flake.
 ## Lint
 
 ```bash
-pip install ruff==0.17.6
+pip install ruff==0.17.6 mypy
 ruff check .            # rule set stated in pyproject.toml
+mypy src/nodus_mcp src/nodus_mcp_aindy --ignore-missing-imports
 ```
+
+Both packages ship `py.typed`, so their annotations reach users' type checkers. Run
+mypy with mcp 1.x installed and again with mcp 2.x: each major lacks APIs the other
+has, and CI checks both.
 
 ## Test structure
 

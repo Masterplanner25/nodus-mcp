@@ -33,9 +33,9 @@ def _cmd_serve(args: argparse.Namespace) -> None:
     server = McpServer()
     if args.stdio:
         print(f"[nodus-mcp] serving on stdio (v{__version__})", file=sys.stderr)
-        t = StdioServerTransport()
+        stdio_t = StdioServerTransport()
         try:
-            t.serve(server.dispatch)
+            stdio_t.serve(server.dispatch)
         except KeyboardInterrupt:
             pass
     else:
@@ -45,11 +45,11 @@ def _cmd_serve(args: argparse.Namespace) -> None:
               file=sys.stderr)
         if bearer:
             print("[nodus-mcp] bearer auth enabled", file=sys.stderr)
-        t = HttpServerTransport("localhost", port, bearer_token=bearer)
+        http_t = HttpServerTransport("localhost", port, bearer_token=bearer)
         try:
-            t.serve(server.dispatch)
+            http_t.serve(server.dispatch)
         except KeyboardInterrupt:
-            t.close()
+            http_t.close()
 
 
 def _cmd_connect(args: argparse.Namespace) -> None:

@@ -33,10 +33,15 @@ jobs:
       # pytest-asyncio. Each step pins an mcp major on top. nodus-lang comes
       # from PyPI through the declared dependency.
       - name: Install (mcp 1.x)
-        run: python -m pip install -e ".[dev]" "mcp>=1,<2" ruff==0.17.6
+        run: python -m pip install -e ".[dev]" "mcp>=1,<2" ruff==0.17.6 mypy==2.1.0
 
       - name: Ruff
         run: python -m ruff check .
+
+      # Type-checked against each mcp major: an API one major lacks (2.x's
+      # add_request_handler, 1.x's decorators) must not hide behind the other.
+      - name: Mypy, mcp 1.x
+        run: python -m mypy src/nodus_mcp src/nodus_mcp_aindy --ignore-missing-imports
 
       # NodusServer picks one branch per mcp major at import (_SDK_V2). Each run
       # asserts which branch it is on, so a green run on one major is never
@@ -57,8 +62,9 @@ jobs:
       - name: Pytest, mcp 2.x (3.13)
         run: |
           python3.13 -m venv /tmp/mcp2
-          /tmp/mcp2/bin/python -m pip install --quiet -e ".[dev]" "mcp>=2,<3"
+          /tmp/mcp2/bin/python -m pip install --quiet -e ".[dev]" "mcp>=2,<3" mypy==2.1.0
           /tmp/mcp2/bin/python -c "import nodus_mcp_aindy.server as s; assert s._SDK_V2, 'expected the 2.x branch'"
+          /tmp/mcp2/bin/python -m mypy src/nodus_mcp src/nodus_mcp_aindy --ignore-missing-imports
           /tmp/mcp2/bin/python -m pytest tests -q -rs
 
       # The release uploads these files as built, so check here that they
@@ -69,6 +75,9 @@ jobs:
           python -m build
           python -m twine check dist/*
           unzip -p dist/*.whl '*.dist-info/METADATA' | grep -qx 'License-Expression: MIT' || { echo 'License-Expression missing'; exit 1; }
+          for pkg in nodus_mcp nodus_mcp_aindy; do
+            python -m zipfile -l dist/*.whl | grep -q "$pkg/py.typed" || { echo "$pkg/py.typed missing from the wheel"; exit 1; }
+          done
 
       # Installed with its declared dependencies only (no mcp), from /tmp so
       # the checkout cannot shadow it. The version is written in two places and

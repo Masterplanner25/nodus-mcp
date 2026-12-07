@@ -173,7 +173,7 @@ class HttpServerTransport(McpServerTransport):
                 req_id = msg.get("id")
 
                 # Dispatch through H–L's transport-agnostic core
-                response = transport._handler(method, params, req_id)
+                response = handler(method, params, req_id)
 
                 self._send_json(200, response)
 

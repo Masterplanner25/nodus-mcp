@@ -1,6 +1,7 @@
 """ToolDefinition and ToolRegistry — the portable tool contract for nodus-mcp."""
 from __future__ import annotations
 
+import builtins
 import threading
 from dataclasses import dataclass
 from typing import Any, Callable
@@ -88,7 +89,7 @@ class ToolRegistry:
             tools = [t for t in tools if not t.deprecated]
         return tools
 
-    def names(self) -> list[str]:
+    def names(self) -> builtins.list[str]:
         """Return the names of all registered tools (including deprecated)."""
         with self._lock:
             return list(self._tools.keys())
