@@ -3,7 +3,7 @@
 Model Context Protocol (MCP) library for [Nodus](https://github.com/Masterplanner25/Nodus)
 — bidirectional client and server, implementing the 2026-07-28 RC specification.
 
-**Status: v0.1.6 — published on [PyPI](https://pypi.org/project/nodus-mcp/).**
+**Status: v0.1.7 — published on [PyPI](https://pypi.org/project/nodus-mcp/).**
 
 ---
 
@@ -123,9 +123,9 @@ Output, against the server in the previous example:
 record {"content": [record {"type": "text", "text": "{\"doubled\": 42}"}]}
 ```
 
-`import "nodus-mcp"` resolves (see the entry-point contract below), but in
-0.1.6 the `.nd` module it loads defines nothing besides `_version`; the
-client and server are Python APIs.
+`import "nodus-mcp"` resolves (see the entry-point contract below), but the
+`.nd` module it loads defines nothing besides `_version`, the package version;
+the client and server are Python APIs.
 
 ### Serve a `ToolRegistry` over the official SDK (`nodus_mcp_aindy`)
 

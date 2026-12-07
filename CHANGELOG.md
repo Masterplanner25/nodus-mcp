@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+---
+
+## [0.1.7] — 2026-12-06
+
+A patch: `import "nodus-mcp"` reports the right version (#17), a `dev` extra for the
+test suite, SPDX packaging metadata, and CI. No behaviour change in the Python API.
+
 ### Added
 
 - **A `dev` extra:** pytest, pytest-asyncio, mcp and uvicorn, what the test suite
