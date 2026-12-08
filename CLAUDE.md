@@ -41,7 +41,15 @@ decision (DEC-…) and feature request (FR-…).
 **Sibling, not the same thing:** `nodus-mcp-server` (`C:\dev\nodus-mcp-server`) is a
 separate MCP server exposing the Nodus *runtime* (memory, goals, workflows, exec). Both repos
 contain an SDK-major port and a streamable-HTTP transport. **Fix a transport bug in both** so
-they do not drift.
+they do not drift. Check that the bug really has the same shape there: #25 (a 401 sent before
+the body was read) did not, since nodus-mcp-server's 401 comes from the mcp SDK's
+middleware under uvicorn, which got 300 of 300 401s under the same load (2026-12-07).
+
+**nodus-mcp-server also runs live on the owner's machine**, from a pipx install (the
+scheduled task `nodus-mcp-server HTTP`, plus stdio copies started by Claude Desktop and
+Claude Code), not from its checkout. A release of it is not live until that install is
+upgraded. The procedure is in its `CLAUDE.md` ("Upgrading the installed server"). Do it
+only when the owner asks, and never restart or reinstall that server otherwise.
 
 ### Dependencies — what is declared and what is not
 
