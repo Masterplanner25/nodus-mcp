@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+---
+
+## [0.1.9] — 2026-12-07
+
+A patch with three fixes: an unauthenticated HTTP request always gets its 401 (#25),
+`StdioTransport` handles a pipe closed by `close()` the same on every write (#26), and the
+missing-SDK error says to install `mcp` (#27).
+
 ### Fixed
 
 - **#25: a request with a missing or wrong bearer token always gets its 401.**

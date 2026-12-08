@@ -12,7 +12,7 @@ and of exposing Nodus tool registries to MCP clients.
 
 ## Status
 
-v0.1.8 — published on PyPI (https://pypi.org/project/nodus-mcp/).
+v0.1.9 — published on PyPI (https://pypi.org/project/nodus-mcp/).
 OAuth 2.0 is not supported (bearer token only); README and `docs/governance/TECH_DEBT.md` target v0.2 (design notes: `/nodus-mcp-oauth` skill).
 
 ## Key Documents
