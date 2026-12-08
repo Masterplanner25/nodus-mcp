@@ -21,6 +21,7 @@ import json
 import logging
 from typing import Any, Optional
 
+from ._sdk import missing_sdk_error
 from .tool import ToolDefinition
 
 logger = logging.getLogger(__name__)
@@ -96,10 +97,7 @@ class MCPClientAdapter:
         timeout: float = 10.0,
     ) -> None:
         if not _MCP_AVAILABLE:
-            raise ImportError(
-                "mcp package is required for MCPClientAdapter. "
-                "Install with: pip install nodus-mcp"
-            )
+            raise missing_sdk_error("MCPClientAdapter")
         self._server_url = server_url
         self._name = name
         self._timeout = timeout
