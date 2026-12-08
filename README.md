@@ -3,7 +3,7 @@
 Model Context Protocol (MCP) library for [Nodus](https://github.com/Masterplanner25/Nodus)
 — bidirectional client and server, implementing the 2026-07-28 RC specification.
 
-**Status: v0.1.8 — published on [PyPI](https://pypi.org/project/nodus-mcp/).**
+**Status: v0.1.9 — published on [PyPI](https://pypi.org/project/nodus-mcp/).**
 
 ---
 
